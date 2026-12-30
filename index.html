@@ -27,6 +27,21 @@
       #orderForm > .grid { grid-template-columns: 1fr; }
       .grid > section { padding: 0.6rem; }
     }
+    /* Animasi */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pop { from { transform: scale(.92); opacity: 0; } }
+    @keyframes pulse { 50% { transform: scale(1.06); opacity: .6; } }
+    @keyframes sorot { from { background-color: #fde68a; } }
+    .loading::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -2px;
+      border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+    .pop { animation: pop .25s ease-out; }
+    .pulse { animation: pulse 1.2s ease-in-out infinite; }
+    .sorot { animation: sorot 2s ease-out; }
+    .product-row:active { transform: scale(.97); }
+    @media (prefers-reduced-motion: reduce) {
+      .loading::before, .pop, .pulse, .sorot { animation: none; }
+      .product-row:active { transform: none; }
+    }
   </style>
   <style>body { background: linear-gradient(160deg, #FFFBEB 0%, #ECFDF5 100%) fixed; }</style>
 </head>
@@ -703,6 +718,11 @@
       });
     }
 
+    function sorotRiwayat() {
+      const baris = document.querySelector('#historyBody tr');
+      if (baris) baris.classList.add('sorot');
+    }
+
     function selectProduct(no) {
       selectedProductNo = no ? Number(no) : null;
       document.getElementById('productSelect').value = selectedProductNo ? String(selectedProductNo) : '';
@@ -734,6 +754,10 @@
       el.textContent = text;
       el.className = 'rounded-lg px-3 py-2 text-xs font-medium ' +
         (isSuccess ? 'bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-200' : 'bg-red-50 text-red-800 ring-1 ring-inset ring-red-200');
+      void el.offsetWidth; // putar ulang animasi
+      el.classList.add('pop');
+      // sebelum masuk, statusMsg masih tersembunyi: tampilkan error di layar login
+      if (!isSuccess && !role) $('authMsg').textContent = text;
     }
 
     let busy = false;
@@ -743,6 +767,8 @@
       document.getElementById('saveBtn').disabled = v;
       document.getElementById('expBtn').disabled = v;
       document.getElementById('saveBtn').classList.toggle('opacity-50', v);
+      ['saveBtn', 'expBtn'].forEach(id => $(id).classList.toggle('loading', v));
+      $('loginLogo').classList.toggle('pulse', v);
       document.getElementById('connLabel').textContent = label;
     }
 
@@ -809,6 +835,7 @@
         selectProduct(null);
         renderCart();
         showMessage(`Tersimpan: ${res.saved.ringkas} • Total ${formatRupiah(res.saved.total)}`, true);
+        sorotRiwayat();
       });
     });
 
@@ -858,6 +885,7 @@
         ['expKet', 'expNominal', 'expStok', 'expQty'].forEach(id => { $(id).value = ''; });
         toggleQty();
         showMessage('Pengeluaran tersimpan.', true);
+        sorotRiwayat();
       });
     });
 
